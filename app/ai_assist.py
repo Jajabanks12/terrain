@@ -7,7 +7,10 @@ and instruct it not to use outside knowledge. Nothing here calls the open
 internet or invents figures — if the data isn't in the account, the model
 is told to say so rather than guess.
 
-Requires ANTHROPIC_API_KEY set as an environment variable.
+Requires ANTHROPIC_API_KEY set either as a local environment variable
+(via .env) or, when deployed on Streamlit Community Cloud, as a Secret
+in the app dashboard (Settings -> Secrets), since .env files don't exist
+on the deployed server.
 """
 
 import os, json
@@ -15,11 +18,30 @@ import pandas as pd
 from dotenv import load_dotenv
 from anthropic import Anthropic
 
-load_dotenv()  # loads ANTHROPIC_API_KEY from .env — must happen here since
-                # Streamlit runs each page in app/pages/ as its own script,
-                # so loading .env only in streamlit_app.py won't reach this file
+load_dotenv()  # loads ANTHROPIC_API_KEY from .env when running locally —
+                # must happen here since Streamlit runs each page in
+                # app/pages/ as its own script, so loading .env only in
+                # streamlit_app.py won't reach this file
 
-client = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+
+def _get_api_key():
+    """
+    Checks the local environment first (populated by load_dotenv() above
+    when running locally), then falls back to Streamlit's secrets store
+    (populated on Streamlit Community Cloud via Settings -> Secrets,
+    since .env files aren't part of the deployed app).
+    """
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if key:
+        return key
+    try:
+        import streamlit as st
+        return st.secrets["ANTHROPIC_API_KEY"]
+    except Exception:
+        return None
+
+
+client = Anthropic(api_key=_get_api_key())
 MODEL = "claude-sonnet-4-6"
 
 
