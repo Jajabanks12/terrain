@@ -1,5 +1,5 @@
 """
-Pulls ACS 5-year 2022 data for every county, merges land area from the
+Pulls ACS 5-year 2024 data for every county, merges land area from the
 Census Gazetteer, and joins to spine_with_fips.csv on FIPS.
 
 Variables pulled per county:
@@ -30,7 +30,7 @@ API_KEY  = os.getenv("CENSUS_API_KEY")
 if not API_KEY:
     raise SystemExit("ERROR: set CENSUS_API_KEY in your .env file")
 
-BASE = "https://api.census.gov/data/2022/acs/acs5"
+BASE = "https://api.census.gov/data/2024/acs/acs5"
 
 ACS_VARS = [
     "NAME",
@@ -138,7 +138,7 @@ def derive_fields(df: pd.DataFrame) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    print("Fetching ACS 5-year 2022 data ...")
+    print("Fetching ACS 5-year 2024 data ...")
     raw = fetch_all()
     raw = raw.rename(columns=RENAME)
 
