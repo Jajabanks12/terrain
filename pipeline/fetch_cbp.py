@@ -1,5 +1,5 @@
 """
-Pulls Census County Business Patterns (CBP) 2021 establishment counts
+Pulls Census County Business Patterns (CBP) 2023 establishment counts
 for three NAICS codes per county:
   7224  — Drinking Places (Alcoholic Beverages)
   7221  — Full-Service Restaurants
@@ -24,7 +24,7 @@ API_KEY = os.getenv("CENSUS_API_KEY")
 if not API_KEY:
     raise SystemExit("ERROR: set CENSUS_API_KEY in .env")
 
-BASE  = "https://api.census.gov/data/2021/cbp"
+BASE  = "https://api.census.gov/data/2023/cbp"
 SPINE = pathlib.Path(__file__).parent.parent / "data" / "processed" / "spine_with_fips.csv"
 OUT   = pathlib.Path(__file__).parent.parent / "data" / "processed" / "cbp.csv"
 
