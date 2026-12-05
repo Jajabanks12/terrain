@@ -40,6 +40,13 @@ def to_numeric_cols(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
 # ── load all sources ──────────────────────────────────────────────────────────
 
 print("Loading CSVs...")
+# Do not overwrite existing reference tables when a required source is absent.
+REQUIRED = ["spine_with_fips.csv", "census.csv", "nhtsa.csv",
+            "cdc_alcohol.csv", "cbp.csv", "legiscan.csv"]
+missing = [name for name in REQUIRED if not (PROC / name).exists()]
+if missing:
+    raise SystemExit(f"Missing required source files: {missing}")
+
 spine   = load("spine_with_fips.csv")
 census  = load("census.csv")
 nhtsa   = load("nhtsa.csv")
@@ -149,6 +156,12 @@ else:
 # ── write to SQLite ───────────────────────────────────────────────────────────
 
 print(f"\nWriting {DB} ...")
+# Snapshot the entire database, including account workspace records, before rebuild.
+import shutil
+if DB.exists():
+    backup = DB.with_suffix(".pre_refresh.bak")
+    shutil.copy2(DB, backup)
+    print(f"Backup: {backup}")
 con = sqlite3.connect(DB)
 
 counties.to_sql("counties", con, if_exists="replace", index=False)
